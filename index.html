@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CHAT LK</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icon-512.png">
+  <meta name="theme-color" content="#00a884">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+  body{background:#0b141a;color:#e9edef;height:100dvh;overflow:hidden}
+  .screen{display:none;height:100dvh;flex-direction:column}
+  .screen.active{display:flex}
+  /* Auth */
+  #auth{align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at top,#123332,#0b141a 70%)}
+  .logo{font-size:42px;font-weight:800;letter-spacing:1px}
+  .logo span{color:#00a884}
+  .tag{color:#8696a0;margin:6px 0 32px;font-size:14px}
+  .card{width:100%;max-width:360px;background:#111b21;border:1px solid #222d34;border-radius:16px;padding:22px}
+  .tabs{display:flex;background:#0b141a;border-radius:10px;padding:4px;margin-bottom:18px}
+  .tabs button{flex:1;padding:10px;border:none;background:none;color:#8696a0;border-radius:8px;font-size:15px;font-weight:600}
+  .tabs button.on{background:#00a884;color:#fff}
+  label{font-size:13px;color:#8696a0;display:block;margin:14px 0 6px}
+  input{width:100%;padding:13px;background:#202c33;border:1px solid #2a3942;border-radius:10px;color:#e9edef;font-size:16px;outline:none}
+  input:focus{border-color:#00a884}
+  .btn{width:100%;padding:14px;margin-top:20px;background:#00a884;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700}
+  .btn:active{background:#008f6f}
+  .err{color:#f15c6d;font-size:14px;margin-top:12px;text-align:center;min-height:18px}
+  .note{color:#8696a0;font-size:12px;text-align:center;margin-top:14px;line-height:1.5}
+  /* Header */
+  header{background:#202c33;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+  header h1{font-size:19px;flex:1}
+  header h1 span{color:#00a884}
+  .iconbtn{background:none;border:none;color:#aebac1;font-size:22px;padding:4px}
+  /* Pages */
+  .page{display:none;flex:1;overflow-y:auto;flex-direction:column}
+  .page.active{display:flex}
+  .avatar{width:46px;height:46px;border-radius:50%;background:#00a884;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;color:#fff;flex-shrink:0}
+  .addbox{padding:14px 16px;display:flex;gap:10px;border-bottom:1px solid #222d34;flex-shrink:0}
+  .addbox input{flex:1;text-transform:uppercase}
+  .addbox button{background:#00a884;color:#fff;border:none;padding:0 20px;border-radius:10px;font-weight:700;font-size:15px}
+  .sect{padding:16px 16px 6px;font-size:12px;color:#8696a0;text-transform:uppercase;letter-spacing:1px}
+  .row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #162027}
+  .row:active{background:#202c33}
+  .row .info{flex:1;min-width:0}
+  .row .name{font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .sub{font-size:13px;color:#8696a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .dot{width:10px;height:10px;border-radius:50%;background:#3b4a54;flex-shrink:0}
+  .dot.on{background:#00a884}
+  .accept{background:#00a884;color:#fff;border:none;padding:8px 14px;border-radius:20px;font-weight:600;font-size:13px}
+  .reject{background:#202c33;color:#f15c6d;border:1px solid #2a3942;padding:8px 14px;border-radius:20px;font-size:13px}
+  .empty{padding:40px 28px;text-align:center;color:#8696a0;font-size:14px;line-height:1.7}
+  .empty .big{font-size:44px;margin-bottom:12px}
+  /* Profile */
+  .profileTop{padding:28px 16px 20px;text-align:center;border-bottom:1px solid #222d34}
+  .profileTop .avatar{width:84px;height:84px;font-size:34px;margin:0 auto 12px}
+  .profileTop .name{font-size:21px;font-weight:700}
+  .profileTop .code{color:#00a884;font-size:16px;letter-spacing:2px;margin-top:4px}
+  .copybtn{margin-top:14px;background:#202c33;color:#e9edef;border:1px solid #2a3942;padding:9px 22px;border-radius:20px;font-size:14px}
+  .menuRow{display:flex;align-items:center;gap:14px;padding:16px;border-bottom:1px solid #162027;font-size:15px}
+  .menuRow .ic{font-size:19px;width:26px;text-align:center}
+  .menuRow .sub{font-size:12px;color:#8696a0;margin-top:2px}
+  .version{text-align:center;color:#8696a0;font-size:12px;padding:22px;line-height:1.7}
+  /* Bottom nav */
+  nav{background:#111b21;border-top:1px solid #222d34;display:flex;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;background:none;border:none;color:#8696a0;padding:9px 0 8px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+  nav button .ic{font-size:21px;line-height:1}
+  nav button.on{color:#00a884}
+  .badge{position:absolute;top:4px;left:calc(50% + 4px);background:#00a884;color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:none;align-items:center;justify-content:center;padding:0 5px}
+  /* Chat */
+  #chatHead .info{flex:1;min-width:0}
+  #chatName{font-size:16px;font-weight:600}
+  #chatStatus{font-size:12px;color:#8696a0}
+  #msgs{flex:1;overflow-y:auto;padding:16px 12px;display:flex;flex-direction:column;gap:6px}
+  .bubble{max-width:78%;padding:8px 12px 6px;border-radius:10px;font-size:15px;line-height:1.4;word-wrap:break-word;white-space:pre-wrap}
+  .bubble.me{background:#005c4b;align-self:flex-end;border-top-right-radius:2px}
+  .bubble.them{background:#202c33;align-self:flex-start;border-top-left-radius:2px}
+  .bubble .time{display:block;text-align:right;font-size:10px;color:#ffffff99;margin-top:3px}
+  .composer{display:flex;gap:8px;padding:10px;background:#111b21;flex-shrink:0}
+  .composer input{flex:1;border-radius:24px;padding:12px 16px}
+  .send{width:48px;height:48px;border-radius:50%;background:#00a884;border:none;color:#fff;font-size:19px;flex-shrink:0}
+  /* Modal */
+  #modal{display:none;position:fixed;inset:0;background:#000000aa;z-index:50;align-items:flex-end}
+  #modal.show{display:flex}
+  .sheet{background:#1f2c34;width:100%;max-height:82dvh;overflow-y:auto;border-radius:18px 18px 0 0;padding:24px 22px 34px}
+  .sheet h2{font-size:19px;margin-bottom:14px}
+  .sheet h2 span{color:#00a884}
+  .sheet p{color:#c3ccd1;font-size:14px;line-height:1.7;margin-bottom:12px}
+  .sheet .item{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid #2a3942;font-size:15px;align-items:center}
+  .soon{margin-left:auto;background:#0b141a;color:#00a884;font-size:11px;padding:4px 10px;border-radius:12px;flex-shrink:0}
+  #toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#233138;color:#e9edef;padding:11px 20px;border-radius:24px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90%;text-align:center}
+  #toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- LOGIN / REGISTER -->
+<div id="auth" class="screen active">
+  <div class="logo">CHAT <span>LK</span></div>
+  <div class="tag">Find friends by code</div>
+  <div class="card">
+    <div class="tabs">
+      <button id="tabLogin" class="on" onclick="showTab('login')">Login</button>
+      <button id="tabReg" onclick="showTab('reg')">New Account</button>
+    </div>
+    <div id="loginForm">
+      <label>Your Code</label>
+      <input id="loginCode" placeholder="A000000001" style="text-transform:uppercase">
+      <label>PIN</label>
+      <input id="loginPin" type="password" inputmode="numeric" placeholder="••••">
+      <button class="btn" onclick="login()">Login</button>
+    </div>
+    <div id="regForm" style="display:none">
+      <label>Your Name</label>
+      <input id="regName" placeholder="Enter your name" maxlength="30">
+      <label>Create a PIN (4-6 numbers)</label>
+      <input id="regPin" type="password" inputmode="numeric" placeholder="••••" maxlength="6">
+      <label>Enter PIN again</label>
+      <input id="regPin2" type="password" inputmode="numeric" placeholder="••••" maxlength="6">
+      <button class="btn" onclick="register()">Create Account</button>
+      <div class="note">Your code is created automatically.<br>If you forget your PIN, it cannot be recovered.</div>
+    </div>
+    <div class="err" id="authErr"></div>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="screen">
+  <header><h1 id="pageTitle">CHAT <span>LK</span></h1></header>
+
+  <div id="page-chats" class="page active"></div>
+
+  <div id="page-friends" class="page">
+    <div class="addbox">
+      <input id="friendCode" placeholder="Friend's code" maxlength="10">
+      <button onclick="addFriend()">Add</button>
+    </div>
+    <div id="friendsList"></div>
+  </div>
+
+  <div id="page-requests" class="page"></div>
+
+  <div id="page-profile" class="page">
+    <div class="profileTop">
+      <div class="avatar" id="myAvatar">?</div>
+      <div class="name" id="myName"></div>
+      <div class="code" id="myCode"></div>
+      <button class="copybtn" onclick="copyCode()">Copy my code</button>
+    </div>
+    <div class="menuRow" onclick="openSheet('about')">
+      <div class="ic">➮</div>
+      <div><div>About CHAT LK</div><div class="sub">What this app is</div></div>
+    </div>
+    <div class="menuRow" onclick="openSheet('updates')">
+      <div class="ic">➮</div>
+      <div><div>Upcoming Updates</div><div class="sub">What is coming next</div></div>
+    </div>
+    <div class="menuRow" onclick="openSheet('credits')">
+      <div class="ic">➮</div>
+      <div><div>Credits</div><div class="sub">Who made this</div></div>
+    </div>
+    <div class="menuRow" onclick="logout()">
+      <div class="ic">➮</div>
+      <div><div style="color:#f15c6d">Log Out</div><div class="sub">You will need your code and PIN to return</div></div>
+    </div>
+    <div class="version">CHAT LK<br>Version 1.0</div>
+  </div>
+
+  <nav>
+    <button id="nav-chats" class="on" onclick="showPage('chats')"><span class="ic">💬</span>Chats</button>
+    <button id="nav-friends" onclick="showPage('friends')"><span class="ic">👥</span>Friends</button>
+    <button id="nav-requests" onclick="showPage('requests')"><span class="ic">📩</span>Requests<span class="badge" id="reqBadge"></span></button>
+    <button id="nav-profile" onclick="showPage('profile')"><span class="ic">👤</span>Profile</button>
+  </nav>
+</div>
+
+<!-- CHAT -->
+<div id="chat" class="screen">
+  <header id="chatHead">
+    <button class="iconbtn" onclick="closeChat()">←</button>
+    <div class="avatar" id="chatAvatar" style="width:40px;height:40px;font-size:16px">?</div>
+    <div class="info">
+      <div id="chatName"></div>
+      <div id="chatStatus"></div>
+    </div>
+  </header>
+  <div id="msgs"></div>
+  <div class="composer">
+    <input id="msgInput" placeholder="Type a message" autocomplete="off">
+    <button class="send" onclick="sendMsg()">➤</button>
+  </div>
+</div>
+
+<!-- SHEET -->
+<div id="modal" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet" id="sheetContent"></div>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, where, onSnapshot, addDoc, serverTimestamp, orderBy, runTransaction, deleteDoc }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAdWMymnwMq49m8Lr3N-2Uvt-JBppi_yNY",
+  authDomain: "chat-lk-cd5a5.firebaseapp.com",
+  projectId: "chat-lk-cd5a5",
+  storageBucket: "chat-lk-cd5a5.firebasestorage.app",
+  messagingSenderId: "585328386095",
+  appId: "1:585328386095:web:bcdb2e867655c88e1e26da"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let me = null, uid = null;
+let friends = {}, requests = [], chatsMeta = {};
+let currentChat = null, unsubs = [], msgUnsub = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => (s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 2600);
+}
+function err(msg){ $("authErr").textContent = msg; }
+
+async function hashPin(code, pin){
+  const data = new TextEncoder().encode(code + ":" + pin + ":chatlk");
+  const buf = await crypto.subtle.digest("SHA-256", data);
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+function codeFromNumber(num){
+  const per = 999999999;
+  const letter = String.fromCharCode(65 + Math.floor((num-1)/per));
+  const n = ((num-1) % per) + 1;
+  return letter + String(n).padStart(9,"0");
+}
+
+window.showTab = function(tab){
+  $("loginForm").style.display = tab==="login" ? "block" : "none";
+  $("regForm").style.display   = tab==="reg"   ? "block" : "none";
+  $("tabLogin").classList.toggle("on", tab==="login");
+  $("tabReg").classList.toggle("on", tab==="reg");
+  err("");
+};
+
+const titles = {chats:'CHAT <span>LK</span>', friends:'Friends', requests:'Requests', profile:'Profile'};
+window.showPage = function(page){
+  for(const p of ["chats","friends","requests","profile"]){
+    $("page-"+p).classList.toggle("active", p===page);
+    $("nav-"+p).classList.toggle("on", p===page);
+  }
+  $("pageTitle").innerHTML = titles[page];
+};
+
+window.openSheet = function(kind){
+  let html = "";
+  if(kind==="about"){
+    html = `<h2>About CHAT <span>LK</span></h2>
+      <p>CHAT LK is a simple chat app made in Sri Lanka.</p>
+      <p>No phone number. No email. When you join, you get your own code, like A000000001. Share your code with a friend, and you can chat.</p>
+      <p>Only you and your friend can see your chat.</p>`;
+  } else if(kind==="updates"){
+    html = `<h2>Upcoming <span>Updates</span></h2>
+      <div class="item">👥 Group Chats <span class="soon">Coming Soon</span></div>
+      <div class="item">🎤 Voice Messages <span class="soon">Coming Soon</span></div>
+      <div class="item">📷 Photo Sharing <span class="soon">Coming Soon</span></div>
+      <div class="item">🌙 Dark Mode <span class="soon">Coming Soon</span></div>
+      <div class="item">⭕ Status Updates <span class="soon">Coming Soon</span></div>`;
+  } else {
+    html = `<h2>Credits</h2>
+      <p>Made by <b>Sadeepa Ronesh</b></p>
+      <p>Built on a phone, one step at a time.</p>
+      <p>Thank you for using CHAT LK. ❤️</p>`;
+  }
+  $("sheetContent").innerHTML = html;
+  $("modal").classList.add("show");
+};
+window.closeSheet = function(){ $("modal").classList.remove("show"); };
+
+window.register = async function(){
+  const name = $("regName").value.trim();
+  const pin = $("regPin").value.trim(), pin2 = $("regPin2").value.trim();
+  if(name.length < 2) return err("Please enter your name");
+  if(!/^\d{4,6}$/.test(pin)) return err("PIN must be 4 to 6 numbers");
+  if(pin !== pin2) return err("PINs do not match");
+  err("Creating account...");
+  try{
+    const counterRef = doc(db,"meta","counter");
+    const code = await runTransaction(db, async tx => {
+      const snap = await tx.get(counterRef);
+      const next = (snap.exists() ? snap.data().value : 0) + 1;
+      tx.set(counterRef, {value: next});
+      return codeFromNumber(next);
+    });
+    const pinHash = await hashPin(code, pin);
+    await setDoc(doc(db,"users",code), {name, pinHash, uid, createdAt: serverTimestamp(), lastSeen: Date.now()});
+    localStorage.setItem("chatlk_code", code);
+    enterApp(code, name);
+    toast("Your code: " + code);
+  }catch(e){ console.error(e); err("Something went wrong. Check your internet."); }
+};
+
+window.login = async function(){
+  const code = $("loginCode").value.trim().toUpperCase();
+  const pin = $("loginPin").value.trim();
+  if(!code || !pin) return err("Enter your code and PIN");
+  err("Checking...");
+  try{
+    const snap = await getDoc(doc(db,"users",code));
+    if(!snap.exists()) return err("No account found for that code");
+    const data = snap.data();
+    if(await hashPin(code, pin) !== data.pinHash) return err("Wrong PIN");
+    await updateDoc(doc(db,"users",code), {uid, lastSeen: Date.now()});
+    localStorage.setItem("chatlk_code", code);
+    enterApp(code, data.name);
+  }catch(e){ console.error(e); err("Something went wrong. Check your internet."); }
+};
+
+window.logout = function(){
+  localStorage.removeItem("chatlk_code");
+  location.reload();
+};
+window.copyCode = function(){
+  navigator.clipboard?.writeText(me.code);
+  toast("Code copied: " + me.code);
+};
+
+function enterApp(code, name){
+  me = {code, name};
+  $("auth").classList.remove("active");
+  $("home").classList.add("active");
+  $("myName").textContent = name;
+  $("myCode").textContent = code;
+  $("myAvatar").textContent = name.charAt(0).toUpperCase();
+  startPresence();
+  listenHome();
+}
+
+function startPresence(){
+  const beat = () => { if(me) updateDoc(doc(db,"users",me.code), {lastSeen: Date.now()}).catch(()=>{}); };
+  beat();
+  setInterval(beat, 60000);
+  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) beat(); });
+}
+
+function listenHome(){
+  unsubs.forEach(u=>u()); unsubs = [];
+  unsubs.push(onSnapshot(
+    query(collection(db,"requests"), where("to","==",me.code), where("status","==","pending")),
+    snap => { requests = snap.docs.map(d=>({id:d.id, ...d.data()})); renderAll(); }
+  ));
+  const loadFriends = (codes) => {
+    for(const c of codes){
+      if(!friends[c]){
+        friends[c] = {name:c, lastSeen:0};
+        onSnapshot(doc(db,"users",c), s => {
+          if(s.exists()){ friends[c] = {name:s.data().name, lastSeen:s.data().lastSeen||0}; renderAll(); updateChatStatus(); }
+        });
+      }
+    }
+    renderAll();
+  };
+  unsubs.push(onSnapshot(
+    query(collection(db,"requests"), where("from","==",me.code), where("status","==","accepted")),
+    snap => loadFriends(snap.docs.map(d=>d.data().to))
+  ));
+  unsubs.push(onSnapshot(
+    query(collection(db,"requests"), where("to","==",me.code), where("status","==","accepted")),
+    snap => loadFriends(snap.docs.map(d=>d.data().from))
+  ));
+  unsubs.push(onSnapshot(
+    query(collection(db,"chats"), where("participants","array-contains",me.code)),
+    snap => { chatsMeta = {}; snap.docs.forEach(d => chatsMeta[d.id] = d.data()); renderAll(); }
+  ));
+}
+
+function chatIdFor(other){ return [me.code, other].sort().join("_"); }
+function isOnline(lastSeen){ return Date.now() - (lastSeen||0) < 120000; }
+
+function friendRow(c, sub){
+  const f = friends[c];
+  return `<div class="row" onclick="openChat('${c}')">
+    <div class="avatar">${esc(f.name.charAt(0).toUpperCase())}</div>
+    <div class="info"><div class="name">${esc(f.name)}</div><div class="sub">${sub}</div></div>
+    <div class="dot ${isOnline(f.lastSeen)?"on":""}"></div>
+  </div>`;
+}
+
+function renderAll(){
+  const codes = Object.keys(friends);
+  const byRecent = [...codes].sort((a,b)=>{
+    const ta = chatsMeta[chatIdFor(a)]?.lastAt?.toMillis?.() || 0;
+    const tb = chatsMeta[chatIdFor(b)]?.lastAt?.toMillis?.() || 0;
+    return tb - ta;
+  });
+
+  // Chats page
+  const chatted = byRecent.filter(c => chatsMeta[chatIdFor(c)]?.lastMessage);
+  $("page-chats").innerHTML = chatted.length
+    ? chatted.map(c => friendRow(c, esc(chatsMeta[chatIdFor(c)].lastMessage))).join("")
+    : `<div class="empty"><div class="big">💬</div>No chats yet.<br>Go to <b>Friends</b> and add someone by their code.</div>`;
+
+  // Friends page
+  $("friendsList").innerHTML =
+    `<div class="sect">My Friends (${codes.length})</div>` +
+    (codes.length
+      ? byRecent.map(c => friendRow(c, isOnline(friends[c].lastSeen) ? "Online" : c)).join("")
+      : `<div class="empty">No friends yet.<br>Share your code: <b style="color:#00a884">${me.code}</b></div>`);
+
+  // Requests page + badge
+  const badge = $("reqBadge");
+  badge.textContent = requests.length;
+  badge.style.display = requests.length ? "flex" : "none";
+  $("page-requests").innerHTML = requests.length
+    ? `<div class="sect">Friend Requests (${requests.length})</div>` + requests.map(r =>
+        `<div class="row">
+          <div class="avatar">${esc((r.fromName||"?").charAt(0).toUpperCase())}</div>
+          <div class="info"><div class="name">${esc(r.fromName)}</div><div class="sub">${esc(r.from)}</div></div>
+          <button class="accept" onclick="acceptReq('${r.id}')">Accept</button>
+          <button class="reject" onclick="rejectReq('${r.id}')">✕</button>
+        </div>`).join("")
+    : `<div class="empty"><div class="big">📩</div>No requests.<br>When someone adds your code, it will show here.</div>`;
+}
+
+window.addFriend = async function(){
+  const code = $("friendCode").value.trim().toUpperCase();
+  if(!/^[A-Z]\d{9}$/.test(code)) return toast("Enter a valid code, e.g. A000000002");
+  if(code === me.code) return toast("That is your own code");
+  if(friends[code]) return toast("Already your friend");
+  try{
+    const snap = await getDoc(doc(db,"users",code));
+    if(!snap.exists()) return toast("No user found with that code");
+    const id = me.code + "_" + code;
+    const existing = await getDoc(doc(db,"requests",id));
+    if(existing.exists() && existing.data().status === "pending") return toast("Request already sent");
+    await setDoc(doc(db,"requests",id), {
+      from: me.code, to: code, fromName: me.name, status: "pending", createdAt: serverTimestamp()
+    });
+    $("friendCode").value = "";
+    toast("Request sent to " + snap.data().name);
+  }catch(e){ console.error(e); toast("Something went wrong"); }
+};
+
+window.acceptReq = async function(id){
+  await updateDoc(doc(db,"requests",id), {status:"accepted"});
+  toast("Friend added");
+};
+window.rejectReq = async function(id){ await deleteDoc(doc(db,"requests",id)); };
+
+/* ---------- CHAT ---------- */
+window.openChat = function(code){
+  currentChat = code;
+  $("home").classList.remove("active");
+  $("chat").classList.add("active");
+  $("chatName").textContent = friends[code]?.name || code;
+  $("chatAvatar").textContent = (friends[code]?.name || "?").charAt(0).toUpperCase();
+  updateChatStatus();
+  $("msgs").innerHTML = "";
+  if(msgUnsub) msgUnsub();
+  msgUnsub = onSnapshot(
+    query(collection(db,"chats",chatIdFor(code),"messages"), orderBy("createdAt","asc")),
+    snap => {
+      const box = $("msgs");
+      box.innerHTML = snap.docs.map(d=>{
+        const m = d.data();
+        const t = m.createdAt?.toDate ? m.createdAt.toDate() : new Date();
+        const time = t.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+        return `<div class="bubble ${m.from===me.code?"me":"them"}">${esc(m.text)}<span class="time">${time}</span></div>`;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+  );
+};
+
+function updateChatStatus(){
+  if(!currentChat) return;
+  const f = friends[currentChat];
+  const online = f && isOnline(f.lastSeen);
+  $("chatStatus").textContent = online ? "Online" : currentChat;
+  $("chatStatus").style.color = online ? "#00a884" : "#8696a0";
+}
+
+window.closeChat = function(){
+  currentChat = null;
+  if(msgUnsub){ msgUnsub(); msgUnsub = null; }
+  $("chat").classList.remove("active");
+  $("home").classList.add("active");
+};
+
+window.sendMsg = async function(){
+  const text = $("msgInput").value.trim();
+  if(!text || !currentChat) return;
+  $("msgInput").value = "";
+  const id = chatIdFor(currentChat);
+  try{
+    await setDoc(doc(db,"chats",id), {
+      participants: [me.code, currentChat], lastMessage: text, lastAt: serverTimestamp()
+    }, {merge:true});
+    await addDoc(collection(db,"chats",id,"messages"), {
+      from: me.code, text, createdAt: serverTimestamp()
+    });
+  }catch(e){ console.error(e); toast("Message not sent"); }
+};
+
+$("msgInput").addEventListener("keydown", e=>{ if(e.key==="Enter") sendMsg(); });
+$("friendCode").addEventListener("keydown", e=>{ if(e.key==="Enter") addFriend(); });
+
+/* ---------- START ---------- */
+signInAnonymously(auth).then(async cred => {
+  uid = cred.user.uid;
+  const saved = localStorage.getItem("chatlk_code");
+  if(saved){
+    const snap = await getDoc(doc(db,"users",saved));
+    if(snap.exists()){
+      await updateDoc(doc(db,"users",saved), {uid, lastSeen: Date.now()});
+      enterApp(saved, snap.data().name);
+    }
+  }
+}).catch(e=>{
+  console.error(e);
+  err("Cannot connect. Check your internet.");
+});
+</script>
+</body>
+</html>
